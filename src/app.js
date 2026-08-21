@@ -1,6 +1,8 @@
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
+import authRoute from "./routes/authRoutes.js";
+import { errorHandler } from "./middleware/errorMiddleware.js";
 
 const app = express();
 
@@ -9,6 +11,9 @@ app.use(helmet());
 app.use(cors());
 app.use(express.json());
 
+// Routes
+app.use("/api/auth", authRoute);
+
 // Health check
 app.get("/api/health", (req, res) => {
   res.status(200).json({
@@ -16,5 +21,7 @@ app.get("/api/health", (req, res) => {
     message: "Todo API is running",
   });
 });
+
+app.use(errorHandler);
 
 export default app;
