@@ -14,7 +14,7 @@ app.use(express.json());
 
 // Routes
 app.use("/api/auth", authRoute);
-app.use("/api/task", taskRoute);
+app.use("/api/tasks", taskRoute);
 
 // Health check
 app.get("/api/health", (req, res) => {
