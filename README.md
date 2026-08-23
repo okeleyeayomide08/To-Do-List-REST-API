@@ -29,6 +29,7 @@ A lightweight Express.js backend for managing user accounts and personal to-do t
 
 ```text
 .
+├── .README.md
 ├── .env                   # Local environment configuration (not committed in some setups)
 ├── .env-example           # Sample environment variables
 ├── .sequelizerc           # Sequelize CLI configuration
@@ -63,8 +64,8 @@ A lightweight Express.js backend for managing user accounts and personal to-do t
 │       ├── authValidator.js
 │       └── taskValidator.js
 └── docs/
-    ├── README.md
     └── API.md
+
 ```
 
 ### Important components
@@ -115,26 +116,26 @@ The application uses MySQL as its database and Sequelize as the ORM.
 
 #### `users`
 
-| Column | Type | Constraints | Notes |
-|---|---|---|---|
-| `id` | UUID | primary key | Generated with `UUIDV4` |
-| `username` | VARCHAR(100) | not null | User display name |
-| `email` | VARCHAR(225) | not null, unique | Used for login and uniqueness checks |
-| `password` | VARCHAR(225) | not null | Hashed password |
-| `created_at` | DATETIME | not null | Sequelize timestamp |
-| `updated_at` | DATETIME | not null | Sequelize timestamp |
+| Column       | Type         | Constraints      | Notes                                |
+| ------------ | ------------ | ---------------- | ------------------------------------ |
+| `id`         | UUID         | primary key      | Generated with `UUIDV4`              |
+| `username`   | VARCHAR(100) | not null         | User display name                    |
+| `email`      | VARCHAR(225) | not null, unique | Used for login and uniqueness checks |
+| `password`   | VARCHAR(225) | not null         | Hashed password                      |
+| `created_at` | DATETIME     | not null         | Sequelize timestamp                  |
+| `updated_at` | DATETIME     | not null         | Sequelize timestamp                  |
 
 #### `tasks`
 
-| Column | Type | Constraints | Notes |
-|---|---|---|---|
-| `id` | UUID | primary key | Generated with `UUIDV4` |
-| `title` | VARCHAR(255) | not null | Task title |
-| `description` | TEXT | nullable | Optional description |
-| `status` | ENUM('pending', 'completed') | not null, default `'pending'` | Task lifecycle state |
-| `user_id` | UUID | not null, foreign key | Relates to `users.id` |
-| `created_at` | DATETIME | not null | Sequelize timestamp |
-| `updated_at` | DATETIME | not null | Sequelize timestamp |
+| Column        | Type                         | Constraints                   | Notes                   |
+| ------------- | ---------------------------- | ----------------------------- | ----------------------- |
+| `id`          | UUID                         | primary key                   | Generated with `UUIDV4` |
+| `title`       | VARCHAR(255)                 | not null                      | Task title              |
+| `description` | TEXT                         | nullable                      | Optional description    |
+| `status`      | ENUM('pending', 'completed') | not null, default `'pending'` | Task lifecycle state    |
+| `user_id`     | UUID                         | not null, foreign key         | Relates to `users.id`   |
+| `created_at`  | DATETIME                     | not null                      | Sequelize timestamp     |
+| `updated_at`  | DATETIME                     | not null                      | Sequelize timestamp     |
 
 ### Relationships
 

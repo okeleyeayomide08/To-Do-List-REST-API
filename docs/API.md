@@ -80,21 +80,27 @@ The task routes reject requests without a valid bearer token with either:
 ## 1) Health Check
 
 ### Method
+
 GET
 
 ### URL
+
 `/api/health`
 
 ### Authentication
+
 Public
 
 ### Purpose
+
 Checks whether the API is running.
 
 ### Request Headers
+
 None required.
 
 ### Request Parameters
+
 None.
 
 ### Successful Response
@@ -109,6 +115,7 @@ None.
 ```
 
 ### Error Responses
+
 None defined explicitly for this route; it does not perform database or auth work.
 
 ### Example Request
@@ -129,15 +136,19 @@ curl http://localhost:3000/api/health
 ## 2) Register User
 
 ### Method
+
 POST
 
 ### URL
+
 `/api/auth/register`
 
 ### Authentication
+
 Public
 
 ### Purpose
+
 Creates a new user account.
 
 ### Request Headers
@@ -147,6 +158,7 @@ Content-Type: application/json
 ```
 
 ### Request Parameters
+
 None as URL params.
 
 ### Request Body
@@ -254,15 +266,19 @@ curl -X POST http://localhost:3000/api/auth/register \
 ## 3) Login User
 
 ### Method
+
 POST
 
 ### URL
+
 `/api/auth/login`
 
 ### Authentication
+
 Public
 
 ### Purpose
+
 Authenticates a user and returns a JWT.
 
 ### Request Headers
@@ -272,6 +288,7 @@ Content-Type: application/json
 ```
 
 ### Request Parameters
+
 None as URL params.
 
 ### Request Body
@@ -370,12 +387,15 @@ curl -X POST http://localhost:3000/api/auth/login \
 ## 4) Create Task
 
 ### Method
+
 POST
 
 ### URL
-`/api/task`
+
+`/api/tasks`
 
 ### Authentication
+
 Requires authentication
 
 ### Required headers
@@ -386,9 +406,11 @@ Content-Type: application/json
 ```
 
 ### Purpose
+
 Creates a new task for the current authenticated user.
 
 ### Request Parameters
+
 None as URL params.
 
 ### Request Body
@@ -476,7 +498,7 @@ None as URL params.
 ### Example Request
 
 ```bash
-curl -X POST http://localhost:3000/api/task \
+curl -X POST http://localhost:3000/api/tasks \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -507,12 +529,15 @@ curl -X POST http://localhost:3000/api/task \
 ## 5) Get All Tasks
 
 ### Method
+
 GET
 
 ### URL
-`/api/task`
+
+`/api/tasks`
 
 ### Authentication
+
 Requires authentication
 
 ### Required headers
@@ -535,6 +560,7 @@ Authorization: Bearer <token>
   - Any other value is ignored by the current controller logic
 
 ### Purpose
+
 Returns the authenticated user's tasks, sorted by newest first, with pagination metadata.
 
 ### Successful Response
@@ -578,7 +604,7 @@ Returns the authenticated user's tasks, sorted by newest first, with pagination 
 ### Example Request
 
 ```bash
-curl "http://localhost:3000/api/task?page=1&limit=10&status=pending" \
+curl "http://localhost:3000/api/tasks?page=1&limit=10&status=pending" \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -613,12 +639,15 @@ curl "http://localhost:3000/api/task?page=1&limit=10&status=pending" \
 ## 6) Get Single Task
 
 ### Method
+
 GET
 
 ### URL
-`/api/task/:id`
+
+`/api/tasks/:id`
 
 ### Authentication
+
 Requires authentication
 
 ### Required headers
@@ -674,7 +703,7 @@ Authorization: Bearer <token>
 ### Example Request
 
 ```bash
-curl http://localhost:3000/api/task/3a7dd4a7-3a88-45da-8f6f-828f284eb1be \
+curl http://localhost:3000/api/tasks/3a7dd4a7-3a88-45da-8f6f-828f284eb1be \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -699,12 +728,15 @@ curl http://localhost:3000/api/task/3a7dd4a7-3a88-45da-8f6f-828f284eb1be \
 ## 7) Update Task
 
 ### Method
+
 PUT
 
 ### URL
-`/api/task/:id`
+
+`/api/tasks/:id`
 
 ### Authentication
+
 Requires authentication
 
 ### Required headers
@@ -782,7 +814,7 @@ Content-Type: application/json
 ### Example Request
 
 ```bash
-curl -X PUT http://localhost:3000/api/task/3a7dd4a7-3a88-45da-8f6f-828f284eb1be \
+curl -X PUT http://localhost:3000/api/tasks/3a7dd4a7-3a88-45da-8f6f-828f284eb1be \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -813,12 +845,15 @@ curl -X PUT http://localhost:3000/api/task/3a7dd4a7-3a88-45da-8f6f-828f284eb1be 
 ## 8) Delete Task
 
 ### Method
+
 DELETE
 
 ### URL
-`/api/task/:id`
+
+`/api/tasks/:id`
 
 ### Authentication
+
 Requires authentication
 
 ### Required headers
@@ -834,6 +869,7 @@ Authorization: Bearer <token>
   - Must belong to the current authenticated user
 
 ### Purpose
+
 Deletes a task owned by the authenticated user.
 
 ### Successful Response
@@ -869,7 +905,7 @@ Deletes a task owned by the authenticated user.
 ### Example Request
 
 ```bash
-curl -X DELETE http://localhost:3000/api/task/3a7dd4a7-3a88-45da-8f6f-828f284eb1be \
+curl -X DELETE http://localhost:3000/api/tasks/3a7dd4a7-3a88-45da-8f6f-828f284eb1be \
   -H "Authorization: Bearer <token>"
 ```
 
