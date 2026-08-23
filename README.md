@@ -1,27 +1,27 @@
-# To-Do List API
+﻿# To-Do List API
 
-A lightweight Express.js backend for managing user accounts and personal to-do tasks. The project exposes a small REST API for registering and logging in users, then creating and managing tasks associated with the authenticated user.
+A small Express.js backend for managing user accounts and personal tasks. The application supports registration and login, then allows authenticated users to create, list, update, and delete their own tasks.
 
 ## Features
 
-- User registration with email uniqueness checks
-- User login with password verification
-- JWT-based authentication for task routes
+- User registration with duplicate email prevention
+- User login with password validation
+- JWT-based authentication for protected routes
 - Create, read, update, and delete tasks
-- Task listing with pagination and basic status filtering
-- Input validation using `express-validator`
-- Security middleware including `helmet` and `cors`
-- MySQL persistence through Sequelize
+- Pagination and basic status filtering for task lists
+- Validation with `express-validator`
+- MySQL persistence with Sequelize
+- Security middleware with `helmet` and `cors`
 
 ## Tech Stack
 
-- Runtime: Node.js (via ESM-based JavaScript files)
-- Framework: Express 5.2.1
+- Runtime: Node.js
+- Framework: Express 5
 - Database: MySQL
-- ORM: Sequelize 6.37.8
+- ORM: Sequelize 6
 - Authentication: `jsonwebtoken` and `bcryptjs`
 - Validation: `express-validator`
-- Security middleware: `helmet` and `cors`
+- Security middleware: `helmet`, `cors`
 - Environment configuration: `dotenv`
 - Database tooling: `sequelize-cli`
 
@@ -29,17 +29,21 @@ A lightweight Express.js backend for managing user accounts and personal to-do t
 
 ```text
 .
-├── .README.md
-├── .env                   # Local environment configuration (not committed in some setups)
-├── .env-example           # Sample environment variables
-├── .sequelizerc           # Sequelize CLI configuration
-├── package.json           # Scripts and dependencies
+├── .env
+├── .env-example
+├── .gitignore
+├── .sequelizerc
+├── README.md
+├── docs/
+│   ├── API.md
+│   └── README.md
+├── package.json
 ├── src/
-│   ├── app.js             # Express app setup and route mounting
-│   ├── server.js          # Server bootstrap and DB connection check
+│   ├── app.js
+│   ├── server.js
 │   ├── config/
-│   │   ├── config.cjs     # Sequelize CLI configuration for multiple environments
-│   │   └── database.js    # Sequelize instance configuration
+│   │   ├── config.cjs
+│   │   └── database.js
 │   ├── controllers/
 │   │   ├── authController.js
 │   │   └── taskController.js
@@ -63,25 +67,9 @@ A lightweight Express.js backend for managing user accounts and personal to-do t
 │   └── validators/
 │       ├── authValidator.js
 │       └── taskValidator.js
-└── docs/
-    └── API.md
-
 ```
 
-### Important components
-
-- `src/app.js`: creates the Express app, adds global middleware, registers route groups, and mounts the global error handler.
-- `src/server.js`: loads environment variables, tries to authenticate with MySQL, and starts the server on the configured port.
-- `src/routes/authRoutes.js`: exposes registration and login endpoints.
-- `src/routes/taskRoutes.js`: exposes task CRUD routes and applies JWT verification.
-- `src/controllers/*`: contains the request logic for auth and task operations.
-- `src/models/*`: defines the `User` and `Task` Sequelize models and their relationship.
-- `src/migrations/*`: creates the database schema for the application.
-- `src/middleware/*`: handles JWT validation, request validation, and error responses.
-
-## Architecture / Request Flow
-
-A request typically follows this path:
+## Request Flow
 
 ```text
 Client
@@ -90,85 +78,49 @@ Client
 → Controller
 → Sequelize model
 → MySQL database
-→ Response payload
+→ JSON response
 ```
 
-### Authentication flow
-
-- A client registers or logs in through `/api/auth`.
-- The controller checks for an existing email and validates the provided data.
-- Passwords are hashed with `bcryptjs` before storage.
-- A JWT is generated using a payload of `{ id, email }` and the configured secret.
-- Protected task routes require the request header `Authorization: Bearer <token>`.
-- `verifyToken` decodes the token and attaches the payload to `req.user` before continuing.
-
-### Error handling flow
-
-- Request validation errors are returned in a `400` response with a `success: false` payload and an array of field-level errors.
-- Controllers use `errorMessage` for common 401/404/409-style responses.
-- The global error middleware is mounted in `app.js`, but the current implementation references `err.message` instead of `error.message`.
+- `src/app.js` loads middleware and mounts `/api/auth` and `/api/tasks`.
+- `src/routes/authRoutes.js` exposes register/login endpoints.
+- `src/routes/taskRoutes.js` exposes task routes and applies JWT verification.
+- `src/controllers/*` contains the request logic.
+- `src/models/*` defines the schema and relationship.
 
 ## Database
 
-The application uses MySQL as its database and Sequelize as the ORM.
+The app uses MySQL with Sequelize.
 
 ### Tables
 
 #### `users`
 
-| Column       | Type         | Constraints      | Notes                                |
-| ------------ | ------------ | ---------------- | ------------------------------------ |
-| `id`         | UUID         | primary key      | Generated with `UUIDV4`              |
-| `username`   | VARCHAR(100) | not null         | User display name                    |
-| `email`      | VARCHAR(225) | not null, unique | Used for login and uniqueness checks |
-| `password`   | VARCHAR(225) | not null         | Hashed password                      |
-| `created_at` | DATETIME     | not null         | Sequelize timestamp                  |
-| `updated_at` | DATETIME     | not null         | Sequelize timestamp                  |
+| Column | Type | Constraints | Notes |
+| --- | --- | --- | --- |
+| `id` | UUID | PK | Generated with `UUIDV4` |
+| `username` | VARCHAR(100) | NOT NULL | User name |
+| `email` | VARCHAR(225) | NOT NULL, UNIQUE | Login identifier |
+| `password` | VARCHAR(225) | NOT NULL | Hashed password |
+| `created_at` | DATETIME | NOT NULL | Sequelize timestamp |
+| `updated_at` | DATETIME | NOT NULL | Sequelize timestamp |
 
 #### `tasks`
 
-| Column        | Type                         | Constraints                   | Notes                   |
-| ------------- | ---------------------------- | ----------------------------- | ----------------------- |
-| `id`          | UUID                         | primary key                   | Generated with `UUIDV4` |
-| `title`       | VARCHAR(255)                 | not null                      | Task title              |
-| `description` | TEXT                         | nullable                      | Optional description    |
-| `status`      | ENUM('pending', 'completed') | not null, default `'pending'` | Task lifecycle state    |
-| `user_id`     | UUID                         | not null, foreign key         | Relates to `users.id`   |
-| `created_at`  | DATETIME                     | not null                      | Sequelize timestamp     |
-| `updated_at`  | DATETIME                     | not null                      | Sequelize timestamp     |
+| Column | Type | Constraints | Notes |
+| --- | --- | --- | --- |
+| `id` | UUID | PK | Generated with `UUIDV4` |
+| `title` | VARCHAR(255) | NOT NULL | Task title |
+| `description` | TEXT | NULL | Optional description |
+| `status` | ENUM('pending', 'completed') | NOT NULL, default `pending` | Task state |
+| `user_id` | UUID | NOT NULL, FK | Relates to `users.id` |
+| `created_at` | DATETIME | NOT NULL | Sequelize timestamp |
+| `updated_at` | DATETIME | NOT NULL | Sequelize timestamp |
 
 ### Relationships
 
-```mermaid
-erDiagram
-    USERS ||--o{ TASKS : owns
-    USERS {
-        UUID id PK
-        VARCHAR username
-        VARCHAR email "unique"
-        VARCHAR password
-    }
-    TASKS {
-        UUID id PK
-        VARCHAR title
-        TEXT description
-        ENUM status
-        UUID user_id FK
-    }
-```
-
-- `User.hasMany(Task)` is defined in `src/models/index.js`.
-- `Task.belongsTo(User)` is defined in the same file.
-- The relation uses `user_id` as the foreign key and includes `ON UPDATE CASCADE` and `ON DELETE CASCADE`.
-
-### Migrations
-
-The project includes two Sequelize migrations:
-
-- `20260821041307-create-users-table.js`
-- `20260821042706-create-tasks-table.js`
-
-These migrations create the `users` and `tasks` tables and apply the foreign-key relationship between them.
+- `User.hasMany(Task)`
+- `Task.belongsTo(User)`
+- The foreign key is `user_id` and the DB migration declares cascade behavior.
 
 ## Authentication & Authorization
 
@@ -176,62 +128,53 @@ These migrations create the `users` and `tasks` tables and apply the foreign-key
 
 `POST /api/auth/register`
 
-- Requires `username`, `email`, and `password`.
-- Validates username length (3-100 chars) and email format.
-- Checks whether the email already exists before creating a user.
-- Hashes the password using `bcrypt.hash(password, 12)`.
-- Returns a JWT plus the created user record.
+Requirements:
+- `username`: required, trimmed, 3-100 chars
+- `email`: required, valid email
+- `password`: required, minimum 6 chars
+
+Passwords are hashed with `bcrypt.hash(password, 12)` before being saved.
 
 ### Login
 
 `POST /api/auth/login`
 
-- Requires `email` and `password`.
-- Looks up a user by normalized lowercase email.
-- Compares the provided password against the stored hash using `bcrypt.compare`.
-- Returns a JWT plus the authenticated user payload.
+Validates email/password and returns a JWT for the matched user.
 
-### JWT handling
+### JWT
 
-The token is generated in `src/utils/generateToken.js` with:
+Token payload:
 
-- payload: `{ id, email }`
-- secret: `process.env.JWT_SECRET`
-- expiry: `process.env.JWT_EXPIRES_IN`
+```json
+{
+  "id": "<uuid>",
+  "email": "user@example.com"
+}
+```
 
-The middleware in `src/middleware/authMiddleware.js` expects this header:
+The middleware expects:
 
 ```http
 Authorization: Bearer <token>
 ```
 
-If the header is missing, malformed, or the token is invalid/expired, the API responds with a 401 or 403 error.
-
-### Authorization rules
-
-- Task routes are protected and require a valid token.
-- `req.user.id` is used to restrict task queries to the current authenticated user.
-- All task retrieval, update, and deletion logic checks both the task ID and the authenticated user ID before allowing access.
+Protected task routes use `req.user.id` to ensure the task belongs to the currently authenticated user.
 
 ## Environment Variables
 
-The project reads values from the environment using `dotenv`.
+The app reads the following values from `.env`:
 
-These variables are used by the codebase:
-
-- `DB_HOST`: MySQL host
-- `DB_PORT`: MySQL port
-- `DB_USER`: database username
-- `DB_PASSWORD`: database password
-- `DB_NAME`: main database name
-- `DB_TEST_NAME`: test database name
-- `DB_DIALECT`: database dialect (`mysql`)
-- `PORT`: port the Express server listens on
-- `NODE_ENV`: runtime environment name
-- `JWT_SECRET`: secret used to sign JWTs
-- `JWT_EXPIRES_IN`: JWT expiration period
-
-The repository includes `.env-example` as a template, but actual secrets should be stored only in a local `.env` file.
+- `DB_HOST`
+- `DB_PORT`
+- `DB_USER`
+- `DB_PASSWORD`
+- `DB_NAME`
+- `DB_TEST_NAME`
+- `DB_DIALECT`
+- `PORT`
+- `NODE_ENV`
+- `JWT_SECRET`
+- `JWT_EXPIRES_IN`
 
 ## Installation
 
@@ -241,29 +184,29 @@ The repository includes `.env-example` as a template, but actual secrets should 
 npm install
 ```
 
-2. Create a local environment file based on `.env-example`:
+2. Copy the sample environment file:
 
 ```bash
 copy .env-example .env
 ```
 
-3. Update the `.env` file with the correct MySQL credentials and JWT settings.
+3. Update the values in `.env` for your MySQL and JWT settings.
 
-4. Ensure MySQL is running and the target database exists.
+4. Start MySQL and ensure the database exists.
 
-5. Run database migrations:
+5. Run migrations:
 
 ```bash
 npm run migrate
 ```
 
-6. Start the project in development mode:
+6. Start development mode:
 
 ```bash
 npm run dev
 ```
 
-7. Start the production server:
+7. Start production mode:
 
 ```bash
 npm run start
@@ -271,41 +214,48 @@ npm run start
 
 ## Database Commands
 
-The project defines the following Sequelize CLI scripts in `package.json`:
-
 ```bash
 npm run migrate
 npm run migrate:undo
 npm run migrate:undo:all
 ```
 
-There are no seed scripts or a `seeders` directory in the current codebase.
-
 ## API Overview
 
-The API includes:
+The project exposes these route groups:
 
-- Health check endpoint
-- User authentication (`/api/auth`)
-- User-specific task management (`/api/task`)
+- `GET /api/health`
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `GET /api/tasks`
+- `POST /api/tasks`
+- `GET /api/tasks/:id`
+- `PUT /api/tasks/:id`
+- `DELETE /api/tasks/:id`
 
-For the detailed request and response formats, see [docs/API.md](./API.md).
+For full endpoint details, see [docs/API.md](./docs/API.md).
 
 ## Testing
 
-The project does not currently include a working automated testing setup. In `package.json`, the `test` script is:
+The project currently does not contain a working automated test suite. The `test` script in `package.json` is still a placeholder:
 
 ```json
 "test": "echo \"Error: no test specified\" && exit 1"
 ```
 
-This means the project currently has no configured test suite or test runner in the codebase.
-
 ## Error Handling
 
-The application implements several error-response patterns:
+The app uses a custom response helper. The current success response shape is:
 
-- Validation errors return HTTP `400` with a structure like:
+```json
+{
+  "success": "true",
+  "message": "Task created successfully",
+  "data": {}
+}
+```
+
+Validation errors return a different structure:
 
 ```json
 {
@@ -319,44 +269,30 @@ The application implements several error-response patterns:
 }
 ```
 
-- Common business-layer errors use `errorMessage` and return payloads like:
-
-```json
-{
-  "status": "error",
-  "message": "Invalid email or password"
-}
-```
-
-- The application also mounts a global `errorHandler`, which is intended to return `statusCode` and `message` based on thrown errors.
-
 ## Security
 
-The application currently includes a few actual security practices:
+Current security measures in the code:
 
-- `helmet` is enabled globally to add HTTP security headers.
-- `cors` is enabled globally.
-- Passwords are hashed with `bcryptjs` before storage.
-- JWT authentication protects task routes.
-- Task access is scoped by authenticated user ID.
-
-There is no evidence in the codebase of rate limiting, refresh token rotation, session storage, role-based authorization, or CSRF protection.
+- `helmet` enabled globally
+- `cors` enabled globally
+- password hashing via `bcryptjs`
+- JWT protection for task routes
+- user-scoped task ownership checks
 
 ## Development Notes
 
-- The project uses ES modules (`"type": "module"`).
-- Sequelize is configured with `timestamps: true` and `underscored: true`.
-- The server automatically authenticates to MySQL before starting the HTTP listener.
-- The task route prefix is `/api/task` even though the collection is conceptually plural; this is the current implementation.
-- The API returns JSON responses only.
+- The project uses ES modules (`"type": "module"`)
+- Sequelize is configured with `timestamps` and `underscored` enabled
+- The app authenticates to MySQL before listening for requests
+- The current task route prefix is `/api/tasks`
 
 ## Limitations / Not Implemented
 
 This project currently does not include:
 
-- A test suite or automated test runner configuration
-- Seeder files for dev/test data
-- Refresh tokens or logout endpoints
-- User roles or admin permissions
-- Additional task filters beyond `status`, `page`, and `limit`
-- A clean user profile or account management API beyond registration and login
+- an automated test suite
+- seeders for sample data
+- logout or token revocation endpoints
+- refresh tokens
+- role-based authorization
+- task filtering beyond `status`, `page`, and `limit`

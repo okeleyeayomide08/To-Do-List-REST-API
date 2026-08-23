@@ -1,6 +1,6 @@
 function successMessage(res, message, data = null, statusCode = 200) {
   return res.status(statusCode).json({
-    status: "success",
+    success: "true",
     message,
     data,
   });
@@ -8,7 +8,7 @@ function successMessage(res, message, data = null, statusCode = 200) {
 
 function errorMessage(res, message, data = null, statusCode = 400) {
   return res.status(statusCode).json({
-    status: "error",
+    success: "false",
     message,
     ...(data && { data }),
   });

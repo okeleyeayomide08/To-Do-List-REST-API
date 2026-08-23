@@ -1,6 +1,5 @@
 import { Task } from "../models/index.js";
 import { successMessage, errorMessage } from "../utils/apiResponse.js";
-import { where } from "sequelize";
 
 const createTask = async (req, res, next) => {
   try {
